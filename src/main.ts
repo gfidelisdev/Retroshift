@@ -1,4 +1,5 @@
 import './style.css';
+import { artPath } from './art';
 import {tracks,LAPS} from './tracks';
 import {Race,MAX} from './race';
 import {Renderer} from './render';
@@ -9,7 +10,7 @@ let selected=0,race=new Race(tracks[0]),mode:'menu'|'race'|'paused'|'result'='me
 const menu=el('#menu'),hud=el('#hud'),modal=el('#modal'),touch=el('#touch');
 const tracklist=el('#tracks');const pad=(n:number)=>String(n).padStart(2,'0');
 const format=(t:number)=>pad(Math.floor(t/60))+':'+pad(Math.floor(t)%60)+'.'+pad(Math.floor(t*100)%100);
-const buttons=tracks.map((t,i)=>{const b=document.createElement('button');b.className='track '+t.theme;b.style.setProperty('--accent',t.accent);b.innerHTML='<div class="thumb"><div class="sun"></div><div class="silhouette"></div><div class="mini-road"></div></div><div class="track-meta"><span>'+t.genre+'</span><strong>'+t.name+'</strong><small>'+t.desc+'</small></div><span class="check">✓</span>';b.addEventListener('click',()=>choose(i));tracklist.append(b);return b;});
+const buttons=tracks.map((t,i)=>{const b=document.createElement('button');b.className='track '+t.theme;b.style.setProperty('--accent',t.accent);b.innerHTML='<div class="thumb"><div class="sun"></div><div class="silhouette"></div><div class="mini-road"></div></div><div class="track-meta"><span>'+t.genre+'</span><strong>'+t.name+'</strong><small>'+t.desc+'</small></div><span class="check">✓</span>';b.addEventListener('click',()=>choose(i));const thumb=b.querySelector<HTMLElement>('.thumb')!;const preview=new Image();preview.onload=()=>{thumb.style.backgroundImage='url('+preview.src+')';thumb.classList.add('has-art');};preview.src=artPath(t.theme+'-panorama.webp');tracklist.append(b);return b;});
 function choose(i:number){selected=i;race=new Race(tracks[i]);buttons.forEach((b,j)=>{b.classList.toggle('selected',i===j);b.setAttribute('aria-pressed',String(i===j));});document.documentElement.style.setProperty('--accent',tracks[i].accent);}
 function start(){race=new Race(tracks[selected]);mode='race';menu.hidden=true;hud.hidden=false;modal.hidden=true;touch.hidden=false;el('#pause').hidden=false;controls.clear();}
 function goMenu(){mode='menu';menu.hidden=false;hud.hidden=true;modal.hidden=true;touch.hidden=true;el('#pause').hidden=true;controls.clear();choose(selected);}
